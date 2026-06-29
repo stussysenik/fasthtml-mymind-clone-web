@@ -8,7 +8,7 @@ from __future__ import annotations
 from urllib.parse import urlparse
 
 from fasthtml.common import A, Div, Img, P, Span
-from monsterui.all import Card, TextT, UkIcon
+from monsterui.all import Button, Card, TextT, UkIcon
 
 # A small glyph per card type (lucide icon names shipped with MonsterUI).
 _TYPE_ICON = {
@@ -57,17 +57,20 @@ def _actions(card: dict, view: str):
     target = f"#card-{cid}"
 
     def act(icon, path, label, confirm=None):
+        # A real <button> so it's keyboard-reachable; visible on hover and on focus.
         attrs = {
             "hx_post": f"{path}?view={view}",
             "hx_target": target,
             "hx_swap": "outerHTML",
+            "type": "button",
             "title": label,
             "aria-label": label,
-            "cls": "btn btn-ghost btn-xs opacity-0 group-hover:opacity-100 focus:opacity-100 transition",
+            "cls": "btn btn-ghost btn-xs opacity-0 group-hover:opacity-100 "
+            "focus-visible:opacity-100 transition",
         }
         if confirm:
             attrs["hx_confirm"] = confirm
-        return A(UkIcon(icon, height=15, width=15), **attrs)
+        return Button(UkIcon(icon, height=15, width=15), **attrs)
 
     controls = []
     if view == "active":

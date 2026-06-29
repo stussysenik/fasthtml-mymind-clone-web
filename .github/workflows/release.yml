@@ -1,0 +1,37 @@
+name: Release
+
+# GATED until v1: this runs ONLY on manual dispatch, so commits accrue toward the
+# computed version on `main` without publishing a release. To cut v1, trigger this
+# workflow manually (Actions → Release → Run workflow). Flip to `push: branches:
+# [main]` once v1 is out to publish on every release-worthy commit.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      # Gate the FastHTML app on a green build before releasing.
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --extra dev --frozen
+      - run: uv run pytest tests --ignore=tests/e2e -q
+
+      - run: npx semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

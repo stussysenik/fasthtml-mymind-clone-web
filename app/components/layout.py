@@ -6,12 +6,12 @@ from __future__ import annotations
 
 from fasthtml.common import A, Div, Form, Title
 from monsterui.all import (
+    H3,
     Button,
     ButtonT,
     Container,
     DivFullySpaced,
     DivLAligned,
-    H3,
     Input,
     UkIcon,
 )
@@ -59,6 +59,7 @@ def _nav(active_view: str, q: str = ""):
             v.capitalize(),
             href=f"/?view={v}",
             cls=f"px-3 py-1.5 rounded-full text-sm capitalize {'bg-primary text-primary-content' if is_on else 'hover:bg-base-200'}",
+            **({"aria-current": "page"} if is_on else {}),
         )
 
     search = Form(
@@ -72,9 +73,12 @@ def _nav(active_view: str, q: str = ""):
             hx_trigger="keyup changed delay:300ms, search",
             hx_push_url="false",
             autocomplete="off",
+            type="search",
+            aria_label="Search cards",
         ),
         cls="flex-1 max-w-md",
         onsubmit="return false",
+        role="search",
     )
 
     return DivFullySpaced(

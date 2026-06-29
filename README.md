@@ -58,18 +58,26 @@ Every `/v1` route except auth requires `Authorization: Bearer <surreal-jwt>`.
 > Requires a running `mymind-api` (see its README) and Python 3.12+.
 
 ```bash
-cp .env.example .env          # set MYMIND_API_BASE and SESSION_SECRET
-uv sync                       # install dependencies
-# regenerate the typed client from the live API contract:
-openapi-python-client generate --url "$MYMIND_API_BASE/openapi/json"
-uv run python app/main.py     # → http://localhost:5001
+cp .env.example .env          # set MYMIND_API_BASE (and SESSION_SECRET for prod)
+uv sync --extra dev           # install dependencies
+uv run uvicorn app.main:app --reload --port 5001   # → http://localhost:5001
+```
+
+The typed API client (`app/mymind_client/`) is **vendored** — you don't regenerate
+it to run. Regenerate only when the `mymind-api` contract changes:
+
+```bash
+MYMIND_API_BASE=https://your-api ./scripts/generate_client.sh   # from a live API
+./scripts/generate_client.sh                                    # from the committed snapshot
 ```
 
 ### Testing
 ```bash
-uv run pytest                 # unit + integration (mocked API seam)
-uv run playwright install     # one-time
-uv run pytest tests/e2e       # browser / E2E of the HTMX flows
+uv run pytest tests --ignore=tests/e2e   # unit + integration (mocked API seam)
+uv run ruff check app tests              # lint
+uv run playwright install chromium       # one-time, for E2E
+uv run pytest tests/e2e                  # browser E2E — self-contained, spins up an
+                                         # in-memory fake API (no live mymind-api needed)
 ```
 
 ## Architecture rules (constellation invariants)
@@ -94,7 +102,25 @@ openspec show build-fasthtml-client             # this change
 openspec validate build-fasthtml-client --strict
 ```
 
+## Deploy
+Dockerized and host-agnostic. The image honours `$PORT` (Fly.io sets it) and serves
+`/healthz` for health checks. `fly.toml` targets a free-tier container; set the
+secrets first:
+
+```bash
+fly launch --no-deploy                 # uses the committed fly.toml
+fly secrets set MYMIND_API_BASE=https://your-mymind-api SESSION_SECRET=$(python -c "import secrets;print(secrets.token_hex(32))")
+fly deploy
+```
+
+The app holds no database credentials, so a single instance on the free tier is
+enough; scale out only after moving the session store (see `app/session.py`) to a
+shared backend.
+
 ## Status
-Greenfield. The full app is specced (`build-fasthtml-client`) and built in phases:
-scaffold → API client → auth → wall → capture → lifecycle → search → graph → ship.
-v1 is not yet released; commits accrue toward it via Conventional Commits.
+The full app is built and verified against the contract: scaffold → API client →
+auth → wall → capture → lifecycle → search → graph → harden. **42 tests green**
+(37 unit/integration via a mocked seam + 5 browser E2E flows) plus a clean `ruff`
+lint; the `docker` build and live deploy are the remaining manual steps. v1 is not
+yet released; commits
+accrue toward it via Conventional Commits and the gated release workflow.

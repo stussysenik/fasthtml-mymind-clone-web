@@ -166,7 +166,19 @@ def empty_state(view: str):
 
 
 def wall_grid(cards: list[dict], view: str = "active"):
-    """The masonry grid (or empty state) — the search/lifecycle swap target's body."""
+    """The masonry grid (or empty state)."""
     if not cards:
         return empty_state(view)
     return Div(*[card_view(c, view) for c in cards], cls=_GRID_CLS)
+
+
+def wall_contents(cards: list[dict], view: str = "active", label: str | None = None, total: int | None = None):
+    """The full inner body of `#wall` (count line + grid). Returned on first paint
+    and by every HTMX swap into `#wall`, so capture/search/lifecycle all stay in sync.
+    """
+    n = total if total is not None else len(cards)
+    head = label if label is not None else f"{n} card{'s' if n != 1 else ''}"
+    return (
+        P(head, cls=TextT.muted + " text-sm mb-4"),
+        wall_grid(cards, view),
+    )

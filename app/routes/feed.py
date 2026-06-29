@@ -5,12 +5,11 @@ not client state.
 
 from __future__ import annotations
 
-from fasthtml.common import Div, P
-from monsterui.all import TextT
+from fasthtml.common import Div
 
 from app import api
-from app.components.cards import wall_grid
-from app.components.layout import app_shell
+from app.components.cards import wall_contents
+from app.components.layout import app_shell, capture_bar
 from app.session import current_token
 
 # UI view name → API view name (the API calls trash "deleted").
@@ -27,15 +26,9 @@ def register(app) -> None:
         view = normalize_view(view)
         token = current_token(sess)
         data = await api.cards_list(token, view=_VIEW_TO_API[view])
-        count = data["total"]
         return app_shell(
-            Div(
-                P(
-                    f"{count} card{'s' if count != 1 else ''}",
-                    cls=TextT.muted + " text-sm mb-4 capitalize",
-                ),
-                Div(wall_grid(data["cards"], view), id="wall"),
-            ),
+            capture_bar(),
+            Div(*wall_contents(data["cards"], view, total=data["total"]), id="wall"),
             active_view=view,
             title="mymind",
         )

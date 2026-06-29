@@ -19,6 +19,30 @@ from monsterui.all import (
 VIEWS = ("active", "archived", "trash")
 
 
+def capture_bar():
+    """The save box. Submitting POSTs to /cards and swaps the fresh wall into #wall;
+    the input clears on a successful save."""
+    return Form(
+        DivLAligned(
+            Input(
+                name="capture",
+                placeholder="Save a thought, or paste a link…",
+                cls="flex-1",
+                autocomplete="off",
+                required=True,
+                aria_label="Save a card",
+            ),
+            Button(UkIcon("plus"), "Save", cls=ButtonT.primary, type="submit"),
+            cls="gap-2",
+        ),
+        hx_post="/cards",
+        hx_target="#wall",
+        hx_swap="innerHTML",
+        hx_on__after_request="if(event.detail.successful) this.reset()",
+        cls="mb-6",
+    )
+
+
 def auth_shell(*content, title: str = "mymind"):
     """Minimal centered shell for the login / signup pages (no nav)."""
     return Title(title), Container(

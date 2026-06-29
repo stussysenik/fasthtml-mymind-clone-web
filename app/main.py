@@ -11,7 +11,7 @@ from fasthtml.common import Beforeware, FastHTML, RedirectResponse, serve
 from monsterui.all import Theme
 
 from app.config import config
-from app.routes import auth, feed
+from app.routes import auth, capture, feed
 from app.session import current_token
 
 # MonsterUI supplies the Tailwind + DaisyUI runtime and theme headers.
@@ -52,6 +52,7 @@ def create_app() -> FastHTML:
 
     auth.register(app)
     feed.register(app)
+    capture.register(app)
 
     return app
 

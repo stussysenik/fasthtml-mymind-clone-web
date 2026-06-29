@@ -58,7 +58,7 @@ def _actions(card: dict, view: str):
 
     def act(icon, path, label, confirm=None):
         attrs = {
-            "hx_post": path,
+            "hx_post": f"{path}?view={view}",
             "hx_target": target,
             "hx_swap": "outerHTML",
             "title": label,

@@ -79,7 +79,7 @@ def test_logout_clears_session():
         return_value=httpx.Response(200, json={"token": "minted-jwt"})
     )
     c = _client()
-    c.post("/login", data={"email": "a@b.com", "password": "pw"})
+    c.post("/login", data={"email": "a@b.com", "password": "pw"}, follow_redirects=False)
     assert c.get("/__protected", follow_redirects=False).status_code == 200
     r = c.get("/logout", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/login"

@@ -6,7 +6,7 @@ never mints or validates a token itself.
 from __future__ import annotations
 
 from fasthtml.common import A, Div, Form, P, RedirectResponse
-from monsterui.all import Alert, AlertT, Button, ButtonT, Card, H2, LabelInput, Subtitle
+from monsterui.all import H2, Alert, AlertT, Button, ButtonT, Card, LabelInput, Subtitle
 
 from app import api
 from app.components.layout import auth_shell

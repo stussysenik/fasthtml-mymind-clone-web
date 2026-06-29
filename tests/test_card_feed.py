@@ -3,7 +3,6 @@ empty state, and query-param view switching. API mocked with respx.
 """
 
 import httpx
-import pytest
 import respx
 from starlette.testclient import TestClient
 

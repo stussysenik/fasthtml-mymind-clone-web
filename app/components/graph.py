@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from fasthtml.common import A, Div, P, Span
+from fasthtml.common import Div, P, Span
 from fasthtml.svg import Circle, G, Line, Svg, Text, Title
 from monsterui.all import TextT, UkIcon
 

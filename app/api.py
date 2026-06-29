@@ -15,7 +15,6 @@ from __future__ import annotations
 from typing import Any
 
 from app.config import config
-from app.mymind_client.client import AuthenticatedClient, Client
 from app.mymind_client.api.auth import post_v1_auth_signin, post_v1_auth_signup
 from app.mymind_client.api.cards import (
     delete_v1_cards_by_id,
@@ -28,6 +27,7 @@ from app.mymind_client.api.cards import (
 )
 from app.mymind_client.api.graph import get_v1_graph
 from app.mymind_client.api.search import get_v1_search
+from app.mymind_client.client import AuthenticatedClient, Client
 from app.mymind_client.models.get_v1_cards_view import GetV1CardsView
 from app.mymind_client.models.patch_v1_cards_by_id_json_body import PatchV1CardsByIdJsonBody
 from app.mymind_client.models.post_v1_auth_signin_json_body import PostV1AuthSigninJsonBody

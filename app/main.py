@@ -7,18 +7,38 @@ client store — the server response is the state.
 
 from __future__ import annotations
 
-from fasthtml.common import FastHTML, serve
+from fasthtml.common import Beforeware, FastHTML, RedirectResponse, serve
 from monsterui.all import Theme
 
 from app.config import config
+from app.routes import auth
+from app.session import current_token
 
 # MonsterUI supplies the Tailwind + DaisyUI runtime and theme headers.
 _hdrs = Theme.blue.headers()
+
+# Public routes (everything else fails closed and redirects to /login).
+_PUBLIC = [
+    r"/login",
+    r"/signup",
+    r"/logout",
+    r"/healthz",
+    r"/favicon\.ico",
+    r"/static/.*",
+    r".*\.(css|js|ico|png|svg|woff2?|map)",
+]
+
+
+def _require_auth(req, sess):
+    """Fail closed: no valid token → redirect to /login, issue no API request."""
+    if not current_token(sess):
+        return RedirectResponse("/login", status_code=303)
 
 
 def create_app() -> FastHTML:
     app = FastHTML(
         hdrs=_hdrs,
+        before=Beforeware(_require_auth, skip=_PUBLIC),
         secret_key=config.session_secret,
         session_cookie="mymind_session",
         same_site="lax",
@@ -29,6 +49,8 @@ def create_app() -> FastHTML:
     def healthz():
         # Liveness only — does not touch the upstream API.
         return {"status": "ok"}
+
+    auth.register(app)
 
     return app
 
